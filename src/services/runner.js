@@ -159,7 +159,7 @@ function startBuiltin(site) {
 function stopBuiltin(siteId) {
   const server = builtinServers.get(siteId);
   builtinServers.delete(siteId);
-  if (server) server.close();
+  if (server) { server.close(); server.closeAllConnections?.(); }
 }
 
 // -------------------------------------------------------------- public
