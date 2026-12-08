@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#101a2e"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+<radialGradient id="glow1" cx="0.85" cy="0.1" r="0.6"><stop offset="0" stop-color="#6366f1" stop-opacity="0.35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow2" cx="0.1" cy="1" r="0.6"><stop offset="0" stop-color="#14b8a6" stop-opacity="0.3"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+<rect width="1200" height="320" rx="24" fill="url(#glow1)"/>
+<rect width="1200" height="320" rx="24" fill="url(#glow2)"/>
+<rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+<g transform="translate(90 80)">
+<rect width="132" height="160" rx="28" fill="#ffffff" fill-opacity="0.06" stroke="url(#ac)" stroke-width="3"/>
+<rect x="22" y="26" width="88" height="10" rx="5" fill="url(#ac)"/>
+<rect x="22" y="48" width="88" height="10" rx="5" fill="url(#ac)" opacity="0.6"/>
+<rect x="22" y="70" width="88" height="10" rx="5" fill="url(#ac)" opacity="0.35"/>
+<circle cx="66" cy="124" r="11" fill="none" stroke="url(#ac)" stroke-width="3"/>
+</g>
+<text x="270" y="150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="78" font-weight="700" fill="#f1f5f9" letter-spacing="-1.5">DroidPanel</text>
+<text x="272" y="196" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#94a3b8">A hosting control panel that runs on your Android phone.</text>
+<rect x="272" y="226" width="150" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.15"/>
+<text x="347" y="249" text-anchor="middle" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#cbd5e1">Termux, no root</text>
+<rect x="436" y="226" width="150" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.15"/>
+<text x="511" y="249" text-anchor="middle" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#cbd5e1">Zero dependencies</text>
+<rect x="600" y="226" width="110" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.15"/>
+<text x="655" y="249" text-anchor="middle" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#cbd5e1">MIT</text>
+</svg>

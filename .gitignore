@@ -1,0 +1,7 @@
+node_modules/
+panel-data/
+sites/
+backups/
+*.log
+.env
+.DS_Store

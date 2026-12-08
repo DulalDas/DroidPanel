@@ -1,0 +1,80 @@
+#!/data/data/com.termux/files/usr/bin/env bash
+# The `panel` command: start, stop and manage DroidPanel from Termux.
+set -u
+APP_DIR="${DROIDPANEL_DIR:-$HOME/droidpanel}"
+DATA_DIR="${PANEL_DATA_DIR:-$HOME/panel-data}"
+PID_FILE="$DATA_DIR/panel.pid"
+LOG_FILE="$DATA_DIR/logs/panel.log"
+mkdir -p "$DATA_DIR/logs"
+
+port() { echo "${PANEL_PORT:-8000}"; }
+host_ip() {
+  case "${PANEL_HOST:-}" in
+    0.0.0.0) ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -1 ;;
+    *) echo "${PANEL_HOST:-127.0.0.1}" ;;
+  esac
+}
+running() { [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; }
+
+start() {
+  if running; then echo "Already running."; else
+    command -v termux-wake-lock >/dev/null && termux-wake-lock
+    nohup node "$APP_DIR/bin/supervisor.js" >>"$LOG_FILE" 2>&1 &
+    echo $! >"$PID_FILE"
+    sleep 1
+  fi
+  status
+}
+stop() {
+  if running; then kill "$(cat "$PID_FILE")"; rm -f "$PID_FILE"; sleep 1; pkill -f "$APP_DIR/src/server.js" 2>/dev/null; echo "Stopped."; else echo "Not running."; fi
+}
+version() { node -e "console.log(require('$APP_DIR/package.json').version)" 2>/dev/null || echo '?'; }
+status() {
+  if running; then echo "DroidPanel $(version) is running:  http://$(host_ip):$(port)"; else echo "DroidPanel is stopped. Run: panel"; fi
+}
+
+# One command to update. A git copy pulls from GitHub. Otherwise it uses the newest
+# droidpanel-b64*.txt in the phone's Download folder (the file sent over chat).
+update() {
+  if [ -d "$APP_DIR/.git" ]; then
+    (cd "$APP_DIR" && git pull --ff-only && npm install --omit=dev --no-audit --no-fund && node scripts/selfcheck.js) || return 1
+  else
+    f="$(ls -t /sdcard/Download/droidpanel-b64*.txt 2>/dev/null | head -1)"
+    [ -n "$f" ] || { echo "No update file found. Save the new droidpanel-b64 file to your Download folder, then run: panel update"; return 1; }
+    echo "Updating from $f"
+    tmpz="$(mktemp "${TMPDIR:-$PREFIX/tmp}/dpupd.XXXXXX")" || return 1
+    base64 -d "$f" > "$tmpz" && (cd "$HOME" && unzip -o "$tmpz" >/dev/null) || { rm -f "$tmpz"; echo "The update file could not be read."; return 1; }
+    rm -f "$tmpz"
+  fi
+  refresh_self
+  echo "Now version $(version)"
+  stop; start
+}
+# Keep the installed `panel` command in step with the program folder.
+refresh_self() {
+  src="$APP_DIR/bin/panel"; dst="$PREFIX/bin/panel"
+  [ -f "$src" ] && ! cmp -s "$src" "$dst" && { cp "$src" "$dst.new" && chmod 755 "$dst.new" && mv "$dst.new" "$dst"; }
+  return 0
+}
+
+ask() { read -r -p "$1 [y/N] " a; [ "$a" = y ] || [ "$a" = Y ]; }
+
+case "${1:-start}" in
+  start|"") start ;;
+  status) status ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  logs) tail -n 100 -f "$LOG_FILE" ;;
+  password) cat "$DATA_DIR/credentials.txt" 2>/dev/null || echo "No first-login file. Use: panel reset-password" ;;
+  update) update ;;
+  reset-password) node "$APP_DIR/scripts/admin-tool.js" reset-password ;;
+  info) node "$APP_DIR/scripts/admin-tool.js" info ;;
+  reset-2fa) node "$APP_DIR/scripts/admin-tool.js" reset-2fa ;;
+  uninstall)
+    stop
+    ask "Remove the panel program?" && rm -rf "$APP_DIR" "$PREFIX/bin/panel"
+    ask "ALSO delete your panel settings and users ($DATA_DIR)?" && rm -rf "$DATA_DIR"
+    echo "Your websites ($HOME/sites) and backups ($HOME/backups) were left alone. Delete them yourself if you want." ;;
+  help|-h|--help) echo "panel [start|status|stop|restart|logs|password|update|reset-password|reset-2fa|info|uninstall]" ;;
+  *) echo "Unknown command: $1"; exit 1 ;;
+esac

@@ -1,0 +1,23 @@
+{
+  "name": "droidpanel",
+  "version": "0.1.35",
+  "description": "A hosting control panel that runs on an Android phone (Termux, no root). Websites, databases, apps and monitoring from your browser.",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": { "droidpanel": "bin/supervisor.js" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node bin/supervisor.js",
+    "dev": "PANEL_DEMO=1 PANEL_HOST=127.0.0.1 PANEL_PORT=8000 node src/server.js",
+    "test": "node --test",
+    "lint": "eslint .",
+    "selfcheck": "node scripts/selfcheck.js"
+  },
+  "keywords": ["termux", "android", "hosting", "control-panel", "self-hosted"],
+  "author": "Dulal Das",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
