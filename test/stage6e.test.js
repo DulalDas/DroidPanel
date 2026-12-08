@@ -31,7 +31,8 @@ const open = (headers) => new Promise((resolve) => {
   ws.onerror = () => resolve({ error: true });
 });
 
-test('terminal: refuses no cookie and wrong origin, runs commands for an admin', async () => {
+// The global WebSocket client only exists on Node 22+; the server side works on every supported version.
+test('terminal: refuses no cookie and wrong origin, runs commands for an admin', { skip: typeof WebSocket === 'undefined' && 'needs the global WebSocket client (Node 22+)' }, async () => {
   assert.equal((await open({ Origin: base })).error, true);
   assert.equal((await open({ Cookie: cookie, Origin: 'http://evil.example' })).error, true);
   const { ws, error } = await open({ Cookie: cookie, Origin: base });
